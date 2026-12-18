@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>प्रकाश की जादुई दुनिया — Magic World of Light &amp; Class 12 Optics 3D Book</title>
+
+  <!-- Google Fonts: Baloo 2 & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <!-- Custom Stylesheets -->
+  <link rel="stylesheet" href="style1.css" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Scoped Stylesheet for Lower 3D Interactive Optics Book -->
+  <style>
+    #optics-book-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      min-height: 700px;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #050811;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      border-top: 4px solid #38bdf8;
+    }
+
+    #optics-book-wrapper *,
+    #optics-book-wrapper *::before,
+    #optics-book-wrapper *::after {
+      box-sizing: border-box;
+    }
+
+    #optics-book-wrapper .flipbook-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 2500px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0f172a 0%, #02040a 100%);
+    }
+
+    #optics-book-wrapper .full-page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1), box-shadow 0.9s ease;
+      will-change: transform;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #060a16;
+    }
+
+    #optics-book-wrapper .full-page.dragging {
+      transition: none !important;
+    }
+
+    #optics-book-wrapper .full-page.flipped {
+      transform: rotateY(-180deg);
+      pointer-events: none;
+    }
+
+    #optics-book-wrapper .turn-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: linear-gradient(to right,
+          rgba(0, 0, 0, 0.48) 0%,
+          rgba(0, 0, 0, 0.08) 6%,
+          rgba(255, 255, 255, 0.05) 50%,
+          rgba(0, 0, 0, 0.28) 100%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #optics-book-wrapper .full-page.turning .turn-shadow,
+    #optics-book-wrapper .full-page.dragging .turn-shadow {
+      opacity: 1;
+    }
+
+    #optics-book-wrapper .full-page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(to right, rgba(0, 0, 0, 0.65), transparent);
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    #optics-book-wrapper .edge-turn-zone {
+      position: absolute;
+      top: 0;
+      width: 34px;
+      height: 100%;
+      z-index: 45;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease, width 0.25s ease;
+    }
+
+    #optics-book-wrapper .edge-left {
+      left: 0;
+      background: linear-gradient(to right, rgba(56, 189, 248, 0.14), transparent);
+    }
+
+    #optics-book-wrapper .edge-left:hover {
+      width: 48px;
+      background: linear-gradient(to right, rgba(56, 189, 248, 0.35), transparent);
+    }
+
+    #optics-book-wrapper .edge-right {
+      right: 0;
+      background: linear-gradient(to left, rgba(56, 189, 248, 0.14), transparent);
+    }
+
+    #optics-book-wrapper .edge-right:hover {
+      width: 48px;
+      background: linear-gradient(to left, rgba(56, 189, 248, 0.35), transparent);
+    }
+
+    #optics-book-wrapper .edge-arrow {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 1.35rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    #optics-book-wrapper .interactive-zone {
+      user-select: text;
+    }
+
+    #optics-book-wrapper .tts-word {
+      display: inline;
+      border-radius: 4px;
+      padding: 0 1px;
+      transition: background-color 0.08s ease, color 0.08s ease;
+    }
+
+    #optics-book-wrapper .tts-word.active-word {
+      background: #fde047;
+      color: #020617 !important;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.85);
+      padding: 1px 4px;
+    }
+
+    #optics-book-wrapper .top-hud {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.7rem 2.75rem;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+      flex-shrink: 0;
+      min-height: 54px;
+    }
+
+    #optics-book-wrapper .hud-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    #optics-book-wrapper .hud-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+
+    #optics-book-wrapper .hud-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    #optics-book-wrapper .hud-page-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    #optics-book-wrapper .book-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    #optics-book-wrapper .book-btn:active {
+      transform: scale(0.96);
+    }
+
+    #optics-book-wrapper .book-btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4);
+    }
+
+    #optics-book-wrapper .book-btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
+    }
+
+    #optics-book-wrapper .book-btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #optics-book-wrapper .book-btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    #optics-book-wrapper .book-btn-secondary.active,
+    #optics-book-wrapper .book-btn-secondary:hover {
+      background: rgba(14, 165, 233, 0.25);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    #optics-book-wrapper .glass-panel {
+      background: rgba(12, 19, 36, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    #optics-book-wrapper .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    #optics-book-wrapper .control-group select,
+    #optics-book-wrapper .control-group input[type="range"] {
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    #optics-book-wrapper .control-group select {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 0.28rem 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    #optics-book-wrapper .full-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #optics-book-wrapper .cover-overlay {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.15rem 3rem 4.8rem 3rem;
+      pointer-events: none;
+    }
+
+    #optics-book-wrapper .cover-hero {
+      max-width: 570px;
+      margin-top: auto;
+      margin-bottom: auto;
+      pointer-events: auto;
+    }
+
+    #optics-book-wrapper .cover-hero h1 {
+      font-size: clamp(1.85rem, 3.8vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      color: #ffffff;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
+    }
+
+    #optics-book-wrapper .cover-hero h1 span {
+      background: linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #optics-book-wrapper .cover-hero p {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      line-height: 1.65;
+      margin-bottom: 1.15rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    #optics-book-wrapper .engine-controls {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1.2rem;
+      max-width: 780px;
+    }
+
+    #optics-book-wrapper .lab-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 1rem;
+      padding: 0.85rem 2.75rem 4.8rem 2.75rem;
+      height: calc(100% - 54px);
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    #optics-book-wrapper .sim-viewport-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 0.75rem;
+      position: relative;
+      min-height: 0;
+    }
+
+    #optics-book-wrapper .sim-canvas {
+      flex: 1;
+      width: 100%;
+      min-height: 180px;
+      background: #03060f;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      display: block;
+    }
+
+    #optics-book-wrapper .sim-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding-top: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    #optics-book-wrapper .theory-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow-y: auto;
+      min-height: 0;
+      padding-right: 0.25rem;
+      scroll-behavior: smooth;
+    }
+
+    #optics-book-wrapper .theory-sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #optics-book-wrapper .theory-sidebar::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+
+    #optics-book-wrapper .theory-card {
+      padding: 0.9rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    #optics-book-wrapper .theory-card h3 {
+      font-size: 0.94rem;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+    }
+
+    #optics-book-wrapper .theory-card p,
+    #optics-book-wrapper .theory-card li {
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      line-height: 1.58;
+      margin: 0;
+    }
+
+    #optics-book-wrapper .theory-card ul {
+      padding-left: 1.15rem;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    #optics-book-wrapper .formula-pill {
+      background: rgba(2, 6, 23, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #fde047;
+      font-family: 'Courier New', monospace;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    #optics-book-wrapper .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    #optics-book-wrapper .stat-box {
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0.45rem 0.6rem;
+    }
+
+    #optics-book-wrapper .stat-label {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    #optics-book-wrapper .stat-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #34d399;
+      font-family: 'Courier New', monospace;
+    }
+
+    #optics-book-wrapper .revision-workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.1rem;
+      padding: 0.9rem 2.75rem 4.8rem 2.75rem;
+      height: calc(100% - 54px);
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    #optics-book-wrapper .flashcard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    #optics-book-wrapper .f-card {
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    #optics-book-wrapper .f-card-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    #optics-book-wrapper .f-card-eq {
+      font-family: 'Courier New', monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    #optics-book-wrapper .f-card-desc {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+
+    #optics-book-wrapper .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    #optics-book-wrapper .quiz-option:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    #optics-book-wrapper .quiz-option.correct {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    #optics-book-wrapper .quiz-option.wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    #optics-book-wrapper .floating-nav {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 96%;
+    }
+
+    #optics-book-wrapper .nav-pill-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    #optics-book-wrapper .nav-pill-btn:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    #optics-book-wrapper .nav-pill-btn:disabled {
+      background: #1e293b;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    #optics-book-wrapper .book-tts-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      padding: 0.38rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    #optics-book-wrapper .book-tts-btn:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+    }
+
+    #optics-book-wrapper .book-tts-btn.speaking {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+    }
+
+    #optics-book-wrapper .tts-stop-btn {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      white-space: nowrap;
+    }
+
+    #optics-book-wrapper .tts-stop-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    #optics-book-wrapper .tts-stop-btn:hover {
+      background: rgba(239, 68, 68, 0.4);
+      color: #ffffff;
+    }
+
+    #optics-book-wrapper .nav-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    #optics-book-wrapper .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #475569;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    #optics-book-wrapper .dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: #38bdf8;
+    }
+
+    #optics-book-wrapper .nav-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      min-width: 72px;
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      #optics-book-wrapper {
+        height: auto;
+        min-height: 820px;
+      }
+
+      #optics-book-wrapper .flipbook-stage {
+        min-height: 820px;
+      }
+
+      #optics-book-wrapper .top-hud {
+        padding: 0.6rem 2.1rem;
+      }
+
+      #optics-book-wrapper .lab-workspace,
+      #optics-book-wrapper .revision-workspace {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: calc(100% - 54px);
+        padding: 0.65rem 2.1rem 5.4rem 2.1rem;
+        overflow-y: auto;
+      }
+
+      #optics-book-wrapper .sim-viewport-card {
+        min-height: 300px;
+      }
+
+      #optics-book-wrapper .cover-overlay {
+        padding: 0.9rem 2.1rem 5.4rem 2.1rem;
+      }
+
+      #optics-book-wrapper .edge-turn-zone {
+        width: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =======================================================================
+       UPPER SECTION: KIDS LIGHT & OPTICS LESSON
+       ======================================================================= -->
+  <div class="container py-3 py-md-4">
+    <!-- 1. HERO BANNER -->
+    <header class="hero-banner mb-4 text-center">
+      <div class="hero-badge">🔬 Science for Kids • Optics in Hindi &amp; English</div>
+      <h1 class="display-5 fw-bold mb-2">
+        <span class="floating-sun">☀️</span> प्रकाश की जादुई दुनिया — Magic World of Light
+      </h1>
+      <p class="lead fw-semibold mx-auto mb-3" style="max-width: 760px;">
+        नमस्ते छोटे वैज्ञानिकों! आओ, रोशनी (Light), परछाई (Shadow), अंधेरे (Darkness) और 7 रंगों के इंद्रधनुष (Rainbow) की मजेदार दुनिया को खेल-खेल में समझें!
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="#video-section" class="btn btn-light fw-bold rounded-pill px-4 py-2 shadow-sm">
+          🎬 वीडियो देखें (Watch Video)
+        </a>
+        <a href="#concepts-section" class="btn btn-warning fw-bold rounded-pill px-4 py-2 shadow-sm">
+          📚 जादुई बातें सीखें
+        </a>
+        <a href="#playground-section" class="btn btn-info text-white fw-bold rounded-pill px-4 py-2 shadow-sm">
+          🔦 लाइट लैब (Playground)
+        </a>
+        <a href="#quiz-section" class="btn btn-success fw-bold rounded-pill px-4 py-2 shadow-sm">
+          🎯 मजेदार क्विज़
+        </a>
+        <a href="#kids-optics-rhyme-section" class="btn btn-danger fw-bold rounded-pill px-4 py-2 shadow-sm">
+          🌈 परावर्तन व इंद्रधनुष शॉर्ट
+        </a>
+        <a href="#optics-book-wrapper" class="btn btn-dark fw-bold rounded-pill px-4 py-2 shadow-sm">
+          📘 Class 12 3D Optics Book ↓
+        </a>
+      </div>
+    </header>
+
+    <!-- 2. EMBEDDED YOUTUBE VIDEO SECTION -->
+    <section id="video-section" class="mb-5">
+      <div class="video-card">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-8">
+            <div class="ratio ratio-16x9 ratio-16x9-rounded">
+              <iframe
+                id="yt-player"
+                src="https://www.youtube.com/embed/0QigotIGxCw?rel=0"
+                title="☀️ प्रकाश की जादुई दुनिया! | Optics for Kids in Hindi | Science for Kids | 3D Cartoon"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2 fw-bold">
+              📺 Featured 3D Cartoon Lesson
+            </span>
+            <h2 class="h4 fw-bold text-dark mb-2">
+              ☀️ प्रकाश की जादुई दुनिया! (Optics for Kids in Hindi)
+            </h2>
+            <p class="text-secondary mb-3">
+              इस मजेदार 3D एनिमेटेड वीडियो में जानिए कि सूरज और टॉर्च से रोशनी कैसे निकलती है, परछाई कैसे बनती है और इंद्रधनुष में कौन-कौन से रंग होते हैं।
+            </p>
+            <div class="d-grid gap-2">
+              <a
+                href="https://youtu.be/0QigotIGxCw"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-danger fw-bold rounded-pill py-2"
+              >
+                ▶️ YouTube पर सीधा खोलें (Open on YouTube)
+              </a>
+              <button
+                type="button"
+                id="intro-speak-btn"
+                class="tts-btn justify-content-center py-2"
+              >
+                🔊 परिचय सुनें (Listen Intro)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE CONCEPT CARDS WITH HINDI TEXT-TO-SPEECH -->
+    <section id="concepts-section" class="mb-5">
+      <div class="text-center mb-4">
+        <h2 class="section-title h2">✨ प्रकाश की मुख्य बातें (Key Light Concepts)</h2>
+        <p class="section-subtitle">
+          हर कार्ड पढ़ें और <strong>🔊 हिंदी में सुनें</strong> बटन दबाकर आवाज भी सुनें!
+        </p>
+      </div>
+
+      <div class="row g-4" id="concept-cards-container"></div>
+    </section>
+
+    <!-- 4. INTERACTIVE MINI-PLAYGROUND -->
+    <section id="playground-section" class="mb-5">
+      <div class="text-center mb-4">
+        <h2 class="section-title h2">🎮 जादुई लाइट और इंद्रधनुष लैब (Mini Playground)</h2>
+        <p class="section-subtitle">
+          रोशनी बदलकर परछाई (Shadow) देखें और इंद्रधनुष के 7 रंगों को छूकर मजेदार बातें जानें!
+        </p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="playground-box h-100 d-flex flex-column justify-content-between">
+            <div>
+              <h3 class="h5 fw-bold mb-1">🔦 रोशनी और परछाई सिम्युलेटर (Light &amp; Shadow)</h3>
+              <p class="text-secondary small mb-3">
+                नीचे दिए गए बटन दबाएं और देखें कि दिन की रोशनी, टॉर्च और अंधेरे में क्या होता है:
+              </p>
+
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <button
+                  type="button"
+                  id="btn-sunlight"
+                  class="btn btn-warning mode-btn active"
+                  data-mode="sunlight"
+                >
+                  ☀️ दिन की रोशनी (Sunlight)
+                </button>
+                <button
+                  type="button"
+                  id="btn-torch"
+                  class="btn btn-info text-white mode-btn"
+                  data-mode="torch"
+                >
+                  🔦 टॉर्च की रोशनी (Torch)
+                </button>
+                <button
+                  type="button"
+                  id="btn-dark"
+                  class="btn btn-dark mode-btn"
+                  data-mode="dark"
+                >
+                  🌑 अंधेरा (Darkness)
+                </button>
+              </div>
+
+              <div id="light-stage" class="light-stage stage-sunlight">
+                <div class="stage-hud">
+                  <span id="stage-status-pill" class="stage-pill">☀️ रोशनी चालू — चारों ओर उजाला!</span>
+                  <button
+                    type="button"
+                    id="stage-speak-btn"
+                    class="tts-btn py-1 px-3"
+                  >
+                    🔊 बताओ
+                  </button>
+                </div>
+
+                <div class="scene-area">
+                  <div id="stage-source" class="source-icon" title="Light Source">☀️</div>
+                  <div class="position-relative d-flex flex-column align-items-center">
+                    <div id="stage-kid" class="kid-character" title="Child / Object">🧒</div>
+                    <div id="stage-shadow" class="shadow-shape" title="Shadow / परछाई"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="stage-caption" class="mt-3 p-3 rounded-4 bg-light border fw-semibold text-dark">
+              दिन में सूरज की रोशनी से चारों ओर उजाला रहता है और जब प्रकाश किसी चीज या बच्चे के रास्ते में आता है, तो जमीन पर <strong>परछाई (Shadow)</strong> बनती है!
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="playground-box h-100 d-flex flex-column justify-content-between">
+            <div>
+              <h3 class="h5 fw-bold mb-1">🌈 इंद्रधनुष के 7 रंग (7-Color Rainbow Inspector)</h3>
+              <p class="text-secondary small mb-2">
+                किसी भी रंग पर क्लिक करें और उसका हिंदी व अंग्रेजी नाम तथा मजेदार फैक्ट जानें:
+              </p>
+
+              <div class="rainbow-arc-bar" id="rainbow-swatches"></div>
+
+              <div id="rainbow-info-panel" class="rainbow-info-panel">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                  <div>
+                    <span id="rb-badge" class="badge rounded-pill text-white fw-bold mb-1" style="background:#ef4444;">
+                      रंग #1 of 7
+                    </span>
+                    <h4 id="rb-title" class="h5 fw-bold mb-1">लाल — Red</h4>
+                  </div>
+                  <button type="button" id="rb-speak-btn" class="tts-btn py-1 px-3">
+                    🔊 रंग सुनें
+                  </button>
+                </div>
+                <p id="rb-fact" class="mb-0 text-dark fw-medium">
+                  लाल रंग इंद्रधनुष के सबसे ऊपर दिखता है। यह बहुत चमकीला होता है और खतरे या रुकने के संकेत में भी दिखता है!
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-3 p-3 rounded-4 bg-light border small text-secondary">
+              <strong>याद रखने का जादू (VIBGYOR):</strong>
+              <strong>V</strong>iolet (बैंगनी), <strong>I</strong>ndigo (जामुनी), <strong>B</strong>lue (नीला), <strong>G</strong>reen (हरा), <strong>Y</strong>ellow (पीला), <strong>O</strong>range (नारंगी), <strong>R</strong>ed (लाल)।
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE KIDS QUIZ -->
+    <section id="quiz-section" class="mb-4">
+      <div class="quiz-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h2 class="section-title h3 mb-0">🎯 बच्चों की मजेदार क्विज़ (Fun Light Quiz)</h2>
+            <p class="section-subtitle mb-0 small">वीडियो और ऊपर पढ़ी गई बातों से जुड़े सवालों के जवाब दें!</p>
+          </div>
+          <div class="score-pill" id="quiz-score-display">⭐ स्कोर: 0 / 4</div>
+        </div>
+
+        <div class="progress rounded-pill mb-4" style="height: 12px;">
+          <div
+            id="quiz-progress-bar"
+            class="progress-bar bg-success progress-bar-striped progress-bar-animated"
+            role="progressbar"
+            style="width: 25%;"
+          ></div>
+        </div>
+
+        <div id="quiz-question-box">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <h3 id="quiz-question-text" class="h5 fw-bold text-dark mb-0"></h3>
+            <button type="button" id="quiz-read-btn" class="tts-btn py-1 px-3 flex-shrink-0">
+              🔊 प्रश्न सुनें
+            </button>
+          </div>
+
+          <div id="quiz-options-list" class="row g-2 mb-3"></div>
+
+          <div id="quiz-feedback" class="p-3 rounded-4 d-none fw-bold mb-3"></div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span id="quiz-step-label" class="text-secondary fw-semibold small">प्रश्न 1 of 4</span>
+            <div class="d-flex gap-2">
+              <button type="button" id="quiz-next-btn" class="btn btn-primary fw-bold rounded-pill px-4 d-none">
+                अगला प्रश्न ➡️
+              </button>
+              <button type="button" id="quiz-restart-btn" class="btn btn-warning fw-bold rounded-pill px-4 d-none">
+                🔄 फिर से खेलें (Play Again)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-4 px-3 text-center">
+    <div class="container">
+      <p class="fw-bold mb-1">☀️ प्रकाश की जादुई दुनिया — Magic World of Light (Science for Kids)</p>
+      <p class="small text-light opacity-75 mb-2">
+        Inspired by YouTube Lesson:
+        <a href="https://youtu.be/0QigotIGxCw" target="_blank" rel="noopener noreferrer" class="text-warning fw-bold">
+          https://youtu.be/0QigotIGxCw
+        </a>
+      </p>
+      <p class="small opacity-50 mb-0">सीखते रहो, मुस्कुराते रहो! 🌟</p>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       LOWER SECTION: CBSE CLASS 12 PHYSICS OPTICS 3D INTERACTIVE BOOK
+       ======================================================================= -->
+  <div id="optics-book-wrapper">
+    <main class="flipbook-stage" id="stage">
+
+      <!-- PAGE 1: COVER — 3D OPTICAL PRISM & VIBGYOR DISPERSION -->
+      <section class="full-page" data-page="0">
+        <div class="turn-shadow"></div>
+        <div class="edge-turn-zone edge-right" onclick="flipNext()" title="Next Page"><span class="edge-arrow">›</span></div>
+
+        <canvas id="canvas-prism-cover" class="full-canvas interactive-zone"></canvas>
+
+        <div class="cover-overlay">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span class="hud-badge">CBSE Class 12 Physics • Syllabus 2023–24</span>
+            <span class="hud-page-tag">Unit VI: Optics (18 Marks Weightage)</span>
+          </div>
+
+          <div class="cover-hero">
+            <h1>CBSE Class 12 Physics:<br><span>Optics (प्रकाशिकी)</span><br>Real-Life Interactive Book</h1>
+            <div class="page-text-highlight" data-page-text="0">
+              <p>
+                किरण प्रकाशिकी (Ray Optics) और तरंग प्रकाशिकी (Wave Optics) को रीयल-लाइफ उदाहरणों और लाइव
+                सिमुलेशन के साथ आसान हिंदी व अंग्रेज़ी में समझें। सामने दिख रहे 3D प्रिज्म को माउस या टच से
+                घुमाएँ और श्वेत प्रकाश (White Light) को VIBGYOR इंद्रधनुष में बँटते देखें!
+              </p>
+            </div>
+            <button type="button" class="book-btn book-btn-primary interactive-zone" onclick="flipNext()"
+              style="padding: 0.78rem 1.65rem; font-size: 0.94rem; border-radius: 999px;">
+              पन्ने पलटें (Start Learning) →
+            </button>
+          </div>
+
+          <div class="glass-panel engine-controls interactive-zone">
+            <div class="control-group">
+              <label for="prism-angle">Prism Rotation:</label>
+              <input type="range" id="prism-angle" min="-45" max="45" value="0" style="width: 95px;">
+            </div>
+            <div class="control-group">
+              <label for="prism-n">Refractive Index (n):</label>
+              <input type="range" id="prism-n" min="1.2" max="2.4" step="0.05" value="1.52" style="width: 95px;">
+              <span id="prism-n-val" style="color:#38bdf8;">1.52</span>
+            </div>
+            <div class="control-group">
+              <label><input type="checkbox" id="dispersion-toggle" checked> VIBGYOR Dispersion (वर्ण विक्षेपण)</label>
+            </div>
+            <div class="control-group">
+              <label><input type="checkbox" id="auto-rotate-prism" checked> 3D Auto-Spin</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: RAY OPTICS — SPHERICAL MIRRORS -->
+      <section class="full-page" data-page="1">
+        <div class="turn-shadow"></div>
+        <div class="edge-turn-zone edge-left" onclick="flipPrev()" title="Previous Page"><span class="edge-arrow">‹</span></div>
+        <div class="edge-turn-zone edge-right" onclick="flipNext()" title="Next Page"><span class="edge-arrow">›</span></div>
+
+        <header class="top-hud">
+          <div class="hud-title-group">
+            <span class="hud-badge">Chapter 9 • Ray Optics</span>
+            <h2 class="hud-title">Reflection &amp; Spherical Mirrors (गोलीय दर्पण)</h2>
+          </div>
+          <span class="hud-page-tag">पन्ना 2 / 6</span>
+        </header>
+
+        <div class="lab-workspace interactive-zone">
+          <div class="glass-panel sim-viewport-card">
+            <canvas id="canvas-mirror" class="sim-canvas"></canvas>
+            <div class="sim-controls-bar">
+              <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                <button type="button" id="btn-concave" class="book-btn book-btn-secondary active"
+                  onclick="setMirrorType('concave')">Concave (अवतल दर्पण)</button>
+                <button type="button" id="btn-convex" class="book-btn book-btn-secondary" onclick="setMirrorType('convex')">Convex
+                  (उत्तल दर्पण)</button>
+              </div>
+              <div class="control-group">
+                <label for="obj-dist-slider">Object Distance (u):</label>
+                <input type="range" id="obj-dist-slider" min="35" max="320" value="220" style="width: 130px;">
+                <span id="obj-dist-label" style="color:#fbbf24;">-22.0 cm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="theory-sidebar">
+            <div class="glass-panel theory-card">
+              <h3>📊 Live Mirror Formula Readings</h3>
+              <div class="formula-pill">1/f = 1/v + 1/u &nbsp;|&nbsp; m = -v/u</div>
+              <div class="stat-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Focal Length (f)</div>
+                  <div class="stat-val" id="m-stat-f">-10.0 cm</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Image Distance (v)</div>
+                  <div class="stat-val" id="m-stat-v">-18.3 cm</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Magnification (m)</div>
+                  <div class="stat-val" id="m-stat-m">-0.83x</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Image Nature</div>
+                  <div class="stat-val" id="m-stat-nature" style="font-size:0.76rem;">Real &amp; Inverted</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel theory-card page-text-highlight" data-page-text="1">
+              <h3>🪞 Real-Life Examples (दैनिक जीवन में उपयोग)</h3>
+              <ul>
+                <li><strong>Concave Mirror (अवतल दर्पण):</strong>
+                  <br>• <em>Shaving / Makeup Mirror:</em> जब चेहरा Pole (P) और Focus (F) के बीच होता है,
+                  तो सीधा और बड़ा (Virtual &amp; Magnified) प्रतिबिंब बनता है।
+                  <br>• <em>Car Headlight &amp; Torch:</em> बल्ब को Focus (F) पर रखने से प्रकाश की
+                  समानांतर (parallel) किरणें दूर तक जाती हैं।
+                </li>
+                <li><strong>Convex Mirror (उत्तल दर्पण):</strong>
+                  <br>• <em>Car Side-View Mirror:</em> यह हमेशा छोटा और सीधा प्रतिबिंब बनाता है जिससे पीछे
+                  की पूरी सड़क का बड़ा क्षेत्र (Wide Field of View) दिखता है।
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: REFRACTION, SNELL'S LAW & TOTAL INTERNAL REFLECTION (TIR) -->
+      <section class="full-page" data-page="2">
+        <div class="turn-shadow"></div>
+        <div class="edge-turn-zone edge-left" onclick="flipPrev()" title="Previous Page"><span class="edge-arrow">‹</span></div>
+        <div class="edge-turn-zone edge-right" onclick="flipNext()" title="Next Page"><span class="edge-arrow">›</span></div>
+
+        <header class="top-hud">
+          <div class="hud-title-group">
+            <span class="hud-badge">Chapter 9 • Refraction &amp; TIR</span>
+            <h2 class="hud-title">Snell's Law &amp; Total Internal Reflection (पूर्ण आंतरिक परावर्तन)</h2>
+          </div>
+          <span class="hud-page-tag">पन्ना 3 / 6</span>
+        </header>
+
+        <div class="lab-workspace interactive-zone">
+          <div class="glass-panel sim-viewport-card">
+            <canvas id="canvas-tir" class="sim-canvas"></canvas>
+            <div class="sim-controls-bar">
+              <div class="control-group">
+                <label for="tir-medium">Denser Medium (सघन माध्यम):</label>
+                <select id="tir-medium">
+                  <option value="1.33">Water (पानी, n = 1.33)</option>
+                  <option value="1.50" selected>Crown Glass (काँच, n = 1.50)</option>
+                  <option value="2.42">Diamond (हीरा, n = 2.42)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="incident-angle">Incident Angle (i):</label>
+                <input type="range" id="incident-angle" min="0" max="85" value="35" style="width: 130px;">
+                <span id="incident-angle-val" style="color:#38bdf8;">35°</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="theory-sidebar">
+            <div class="glass-panel theory-card">
+              <h3>📐 Snell's Law &amp; Critical Angle (क्रांतिक कोण)</h3>
+              <div class="formula-pill">n₁ sin(i) = n₂ sin(r) &nbsp;|&nbsp; sin(i_c) = 1/n</div>
+              <div class="stat-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Critical Angle (i_c)</div>
+                  <div class="stat-val" id="tir-crit-val">41.8°</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Refracted / Status</div>
+                  <div class="stat-val" id="tir-status-val">r = 59.4°</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel theory-card page-text-highlight" data-page-text="2">
+              <h3>🌐 Real-Life Applications of TIR</h3>
+              <ul>
+                <li><strong>Optical Fiber (ऑप्टिकल फाइबर इंटरनेट):</strong> फाइबर के अंदर लेज़र किरण बार-बार
+                  TIR करते हुए बिना ऊर्जा हानि के हजारों किलोमीटर तक तेज़ डेटा ले जाती है।</li>
+                <li><strong>Diamond Sparkle (हीरे की चमक):</strong> हीरे का क्रांतिक कोण केवल
+                  <strong>24.4°</strong> होता है, इसलिए अंदर घुसी रोशनी बार-बार टकराकर चमक पैदा करती है।
+                </li>
+                <li><strong>Mirage (मृगतृष्णा):</strong> गर्मियों में दोपहर को डामर की सड़क पर दूर पानी होने
+                  जैसा भ्रम हवा की गर्म व ठंडी परतों में अपवर्तन व TIR से होता है।</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: LENSES, HUMAN EYE DEFECTS & OPTICAL INSTRUMENTS -->
+      <section class="full-page" data-page="3">
+        <div class="turn-shadow"></div>
+        <div class="edge-turn-zone edge-left" onclick="flipPrev()" title="Previous Page"><span class="edge-arrow">‹</span></div>
+        <div class="edge-turn-zone edge-right" onclick="flipNext()" title="Next Page"><span class="edge-arrow">›</span></div>
+
+        <header class="top-hud">
+          <div class="hud-title-group">
+            <span class="hud-badge">Chapter 9 • Lenses &amp; Eye</span>
+            <h2 class="hud-title">Lenses, Eye Correction &amp; Optical Instruments (लेंस व प्रकाशिक यंत्र)</h2>
+          </div>
+          <span class="hud-page-tag">पन्ना 4 / 6</span>
+        </header>
+
+        <div class="lab-workspace interactive-zone">
+          <div class="glass-panel sim-viewport-card">
+            <canvas id="canvas-lens" class="sim-canvas"></canvas>
+            <div class="sim-controls-bar">
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button type="button" id="eye-normal" class="book-btn book-btn-secondary active"
+                  onclick="setEyeMode('normal')">Normal Eye</button>
+                <button type="button" id="eye-myopia" class="book-btn book-btn-secondary" onclick="setEyeMode('myopia')">Myopia
+                  (निकट दृष्टि)</button>
+                <button type="button" id="eye-hyper" class="book-btn book-btn-secondary" onclick="setEyeMode('hyper')">Hypermetropia
+                  (दूर दृष्टि)</button>
+              </div>
+              <div class="control-group">
+                <label><input type="checkbox" id="spectacle-toggle" checked> Wear Spectacles (चश्मा लगाएँ)</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="theory-sidebar">
+            <div class="glass-panel theory-card">
+              <h3>👓 Eye Defects &amp; Lens Correction</h3>
+              <div class="formula-pill">1/f = (n - 1)(1/R₁ - 1/R₂) &nbsp;|&nbsp; P = 1/f(m)</div>
+              <div class="page-text-highlight" data-page-text="3">
+                <p id="eye-desc-text">
+                  <strong>सामान्य आँख (Normal Eye):</strong> दूर से आने वाली समानांतर किरणें आँख के उत्तल
+                  लेंस (Convex Lens) से अपवर्तित होकर सीधे <strong>Retina</strong> पर फोकस होती हैं।
+                </p>
+                <ul style="margin-top: 0.45rem;">
+                  <li><strong>Compound Microscope (संयुक्त सूक्ष्मदर्शी):</strong> इसमें दो उत्तल लेंस
+                    (Objective छोटा व Eyepiece बड़ा) होते हैं। बायोलॉजी लैब में कोशिकाएँ देखने के लिए
+                    उपयोग होता है।</li>
+                  <li><strong>Astronomical Telescope (खगोलीय दूरदर्शी):</strong> दूर के ग्रहों व तारों को
+                    देखने के लिए Objective लेंस बड़ा और Eyepiece छोटा रखा जाता है।</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: WAVE OPTICS — YDSE INTERFERENCE, DIFFRACTION & POLARISATION -->
+      <section class="full-page" data-page="4">
+        <div class="turn-shadow"></div>
+        <div class="edge-turn-zone edge-left" onclick="flipPrev()" title="Previous Page"><span class="edge-arrow">‹</span></div>
+        <div class="edge-turn-zone edge-right" onclick="flipNext()" title="Next Page"><span class="edge-arrow">›</span></div>
+
+        <header class="top-hud">
+          <div class="hud-title-group">
+            <span class="hud-badge">Chapter 10 • Wave Optics</span>
+            <h2 class="hud-title">Interference (YDSE), Diffraction &amp; Polarisation (तरंग प्रकाशिकी)</h2>
+          </div>
+          <span class="hud-page-tag">पन्ना 5 / 6</span>
+        </header>
+
+        <div class="lab-workspace interactive-zone">
+          <div class="glass-panel sim-viewport-card">
+            <canvas id="canvas-wave" class="sim-canvas"></canvas>
+            <div class="sim-controls-bar">
+              <div class="control-group">
+                <label for="wave-lambda">Wavelength (λ):</label>
+                <input type="range" id="wave-lambda" min="400" max="700" value="530" style="width: 110px;">
+                <span id="wave-lambda-val" style="color:#34d399;">530 nm</span>
+              </div>
+              <div class="control-group">
+                <label for="wave-d">Slit Separation (d):</label>
+                <input type="range" id="wave-d" min="15" max="65" value="35" style="width: 100px;">
+              </div>
+              <div class="control-group">
+                <label><input type="checkbox" id="polaroid-filter"> Polaroid Sunglasses Mode</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="theory-sidebar">
+            <div class="glass-panel theory-card">
+              <h3>🌊 Young's Double Slit (YDSE)</h3>
+              <div class="formula-pill">Fringe Width: β = λD / d</div>
+              <div class="stat-grid">
+                <div class="stat-box">
+                  <div class="stat-label">Light Color</div>
+                  <div class="stat-val" id="wave-color-name">Green</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-label">Fringe Width (β)</div>
+                  <div class="stat-val" id="wave-beta-val">1.51 mm</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel theory-card page-text-highlight" data-page-text="4">
+              <h3>🕶️ Real-Life Wave Optics Examples</h3>
+              <ul>
+                <li><strong>Interference (व्यतिकरण):</strong> पानी पर गिरे पेट्रोल या साबुन के बुलबुले (Soap
+                  Bubble) का रंगीन दिखना प्रकाश तरंगों के व्यतिकरण के कारण होता है।</li>
+                <li><strong>Diffraction (विवर्तन):</strong> प्रकाश का किसी बारीक किनारे से मुड़ना। CD या DVD
+                  की सतह पर दिखने वाले इंद्रधनुषी रंग इसका बढ़िया उदाहरण हैं।</li>
+                <li><strong>Polarisation (ध्रुवण):</strong> धूप के <strong>Polaroid Sunglasses</strong> सड़क
+                  या पानी से आने वाली चमक (Glare) को रोकते हैं। <strong>3D मूवी चश्मों</strong> में भी यही
+                  तकनीक लगती है।</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: CBSE BOARD FORMULA FLASHCARDS & SELF-TEST QUIZ -->
+      <section class="full-page" data-page="5">
+        <div class="turn-shadow"></div>
+        <div class="edge-turn-zone edge-left" onclick="flipPrev()" title="Previous Page"><span class="edge-arrow">‹</span></div>
+
+        <header class="top-hud">
+          <div class="hud-title-group">
+            <span class="hud-badge">Board Exam Prep • 18 Marks</span>
+            <h2 class="hud-title">CBSE Quick Revision Formula Sheet &amp; Interactive Quiz</h2>
+          </div>
+          <span class="hud-page-tag">पन्ना 6 / 6</span>
+        </header>
+
+        <div class="revision-workspace interactive-zone">
+          <div class="glass-panel theory-card" style="justify-content: space-between;">
+            <div class="page-text-highlight" data-page-text="5">
+              <h3 style="margin-bottom: 0.65rem;">📌 Must-Remember CBSE Board Formulas</h3>
+              <div class="flashcard-grid">
+                <div class="f-card">
+                  <div class="f-card-title">1. Mirror Formula</div>
+                  <div class="f-card-eq">1/f = 1/v + 1/u</div>
+                  <div class="f-card-desc">Concave: f &lt; 0 | Convex: f &gt; 0</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">2. Snell's Law &amp; TIR</div>
+                  <div class="f-card-eq">sin(i_c) = 1 / n</div>
+                  <div class="f-card-desc">Denser to Rarer medium when i &gt; i_c</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">3. Lens Maker's Formula</div>
+                  <div class="f-card-eq">1/f = (n-1)(1/R₁ - 1/R₂)</div>
+                  <div class="f-card-desc">Power P = 100 / f(cm) Dioptre</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">4. Prism Deviation</div>
+                  <div class="f-card-eq">n = sin[(A+δ_m)/2] / sin(A/2)</div>
+                  <div class="f-card-desc">At minimum deviation: i = e, r₁ = r₂</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">5. Compound Microscope</div>
+                  <div class="f-card-eq">m = (L/f_o)(1 + D/f_e)</div>
+                  <div class="f-card-desc">Final image at least distance D = 25 cm</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">6. Astronomical Telescope</div>
+                  <div class="f-card-eq">m = f_o / f_e</div>
+                  <div class="f-card-desc">Tube length L = f_o + f_e (normal adj.)</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">7. YDSE Fringe Width</div>
+                  <div class="f-card-eq">β = λD / d</div>
+                  <div class="f-card-desc">I_max / I_min = (a₁ + a₂)² / (a₁ - a₂)²</div>
+                </div>
+                <div class="f-card">
+                  <div class="f-card-title">8. Single Slit Diffraction</div>
+                  <div class="f-card-eq">Central Width = 2λD / a</div>
+                  <div class="f-card-desc">Double the width of secondary maxima</div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="book-btn book-btn-primary" onclick="goToPage(0)" style="width: 100%; margin-top: 0.75rem;">
+              ↺ पहले पन्ने पर वापस जाएँ (Back to 3D Prism Cover)
+            </button>
+          </div>
+
+          <div class="glass-panel theory-card" style="justify-content: space-between;">
+            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3>🧠 CBSE Concept Check Quiz</h3>
+                <span class="hud-badge" id="book-quiz-score-badge">Score: 0 / 5</span>
+              </div>
+              <div id="book-quiz-q-num" style="font-size: 0.76rem; color: #94a3b8; font-weight: 700;">Question 1 of 5</div>
+              <p id="book-quiz-question" style="font-size: 0.94rem; font-weight: 700; color: #ffffff;"></p>
+              <div id="book-quiz-options" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+              <div id="book-quiz-feedback"
+                style="font-size: 0.84rem; padding: 0.65rem 0.85rem; border-radius: 8px; background: rgba(2,6,23,0.82); display: none; line-height: 1.55;">
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 0.65rem; margin-top: 0.75rem;">
+              <button type="button" class="book-btn book-btn-secondary" onclick="resetQuiz()" style="flex: 1;">↺ Restart Quiz</button>
+              <button type="button" class="book-btn book-btn-primary" id="next-q-btn" onclick="nextQuizQuestion()" style="flex: 1;"
+                disabled>Next Question →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Pill + Hindi TTS Controls -->
+    <nav class="floating-nav" aria-label="Full-Screen Book Navigation">
+      <button type="button" class="nav-pill-btn" id="prev-btn" onclick="flipPrev()" disabled>← Prev</button>
+      <div class="nav-dots" id="nav-dots"></div>
+      <span class="nav-label" id="page-indicator">Page 1 / 6</span>
+      <button type="button" class="nav-pill-btn" id="next-btn" onclick="flipNext()">Next →</button>
+      <button type="button" class="book-tts-btn" id="tts-toggle-btn" onclick="togglePageTTS()"
+        title="इस पन्ने के टेक्स्ट को हिंदी में सुनें और हाइलाइट करें">
+        <span id="tts-icon">🔊</span> <span id="tts-label">सुनें (Hindi)</span>
+      </button>
+      <button type="button" class="tts-stop-btn" id="tts-stop-btn" onclick="stopHindiTTS()" title="आवाज़ बंद करें">
+        ⏹ रुकें
+      </button>
+    </nav>
+  </div>
+
+  <!-- ENHANCED SECTION: प्रकाश की दुनिया: परावर्तन, अपवर्तन, इंद्रधनुष और परछाईं -->
+  <section id="kids-optics-rhyme-section" class="optics-bottom-video-wrapper">
+    <div class="optics-video-card">
+      <div class="optics-video-header">
+        <span class="optics-badge">✨ Kids Shorts &amp; Visual Guide • Optics</span>
+        <h2 class="optics-video-title">प्रकाश की दुनिया: परावर्तन, अपवर्तन, इंद्रधनुष और परछाईं</h2>
+        <p class="optics-video-subtitle">
+          आसान उदाहरणों के साथ रोशनी का मुड़ना (परावर्तन व अपवर्तन), 7 रंगों का इंद्रधनुष और परछाईं बनने का जादू समझें।
+        </p>
+      </div>
+
+      <div class="optics-topic-pills" role="tablist" aria-label="प्रकाश के मुख्य विषय">
+        <button type="button" class="optics-topic-btn active" data-topic="reflection">🪞 परावर्तन</button>
+        <button type="button" class="optics-topic-btn" data-topic="refraction">✏️ अपवर्तन</button>
+        <button type="button" class="optics-topic-btn" data-topic="rainbow">🌈 इंद्रधनुष</button>
+        <button type="button" class="optics-topic-btn" data-topic="shadow">🌑 परछाईं</button>
+      </div>
+
+      <div class="optics-player-grid" id="opticsPlayerGrid">
+        <div class="optics-player-box" id="opticsShortsBox">
+          <iframe
+            id="opticsShortsIframe"
+            class="optics-video-el"
+            src="https://www.youtube.com/embed/_XpvMeq2koo?rel=0"
+            title="प्रकाश की दुनिया: परावर्तन, अपवर्तन, इंद्रधनुष और परछाईं"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="optics-topic-card">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+            <span id="opticsTopicTag" class="badge bg-primary rounded-pill px-3 py-1">Topic 1 of 4</span>
+            <button type="button" id="opticsTopicSpeakBtn" class="tts-btn py-1 px-3">
+              🔊 सुनें
+            </button>
+          </div>
+          <h3 id="opticsTopicHeading" class="h5 fw-bold text-dark mb-2">🪞 परावर्तन (Reflection of Light)</h3>
+          <p id="opticsTopicDesc" class="text-secondary mb-3" style="line-height: 1.6;">
+            जब रोशनी किसी चमकदार सतह या आईने (Mirror) से टकराकर वापस लौटती है, तो उसे परावर्तन कहते हैं। इसी वजह से हमें आईने में अपना चेहरा दिखता है।
+          </p>
+          <div id="opticsTopicExample" class="p-3 rounded-3 bg-light border small fw-semibold text-dark">
+            💡 उदाहरण: सुबह तैयार होते समय आईने में खुद को देखना या टॉर्च की रोशनी का दीवार से टकराना।
+          </div>
+        </div>
+      </div>
+
+      <div class="optics-video-footer">
+        <span id="opticsVideoStatus" class="optics-status-text">YouTube Shorts Ready • _XpvMeq2koo</span>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" id="toggleLayoutBtn" class="optics-loop-btn" aria-pressed="false">
+            Wide View: Off
+          </button>
+          <a
+            href="https://www.youtube.com/shorts/_XpvMeq2koo?feature=share"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-sm btn-danger fw-bold rounded-pill px-3"
+          >
+            ▶️ Shorts खोलें
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    defer
+  ></script>
+
+  <!-- Custom Script for Upper Kids Section & Shorts Topic Explorer -->
+  <script src="script.js"></script>
+
+  <!-- Script for Lower 3D Interactive Optics Book -->
+  <script>
+    (function () {
+      const bookRoot = document.getElementById('optics-book-wrapper');
+      if (!bookRoot) return;
+
+      const bookById = (id) => bookRoot.querySelector('#' + id);
+
+      const ttsToggleBtn = bookById('tts-toggle-btn');
+      const ttsIcon = bookById('tts-icon');
+      const ttsLabel = bookById('tts-label');
+      const ttsStopBtn = bookById('tts-stop-btn');
+
+      let hindiVoice = null;
+      let isSpeaking = false;
+      let isPaused = false;
+      let activeWordSpans = [];
+      let fallbackTimer = null;
+      let boundaryTriggered = false;
+      let currentWordIndex = 0;
+
+      const phoneticDict = {
+        'ray': 'रे',
+        'optics': 'ऑप्टिक्स',
+        'wave': 'वेव',
+        '3d': 'थ्री डी',
+        'white': 'व्हाइट',
+        'light': 'लाइट',
+        'vibgyor': 'विबग्योर',
+        'concave': 'कॉन्केव',
+        'mirror': 'मिरर',
+        'shaving': 'शेविंग',
+        'makeup': 'मेकअप',
+        'pole': 'पोल',
+        'p': 'पी',
+        'focus': 'फोकस',
+        'f': 'एफ',
+        'virtual': 'वर्चुअल',
+        'magnified': 'मैग्निफाइड',
+        'car': 'कार',
+        'headlight': 'हेडलाइट',
+        'torch': 'टॉर्च',
+        'parallel': 'पैरेलल',
+        'convex': 'कॉन्वेक्स',
+        'side-view': 'साइड व्यू',
+        'wide': 'वाइड',
+        'field': 'फील्ड',
+        'of': 'ऑफ',
+        'view': 'व्यू',
+        'optical': 'ऑप्टिकल',
+        'fiber': 'फाइबर',
+        'tir': 'टी आई आर',
+        'diamond': 'डायमंड',
+        'sparkle': 'स्पार्कल',
+        '24.4°': 'चौबीस दशमलव चार डिग्री',
+        'mirage': 'मिराज',
+        'normal': 'नॉर्मल',
+        'eye': 'आई',
+        'lens': 'लेंस',
+        'retina': 'रेटिना',
+        'myopia': 'मायोपिया',
+        'hypermetropia': 'हाइपरमेट्रोपिया',
+        'compound': 'कंपाउंड',
+        'microscope': 'माइक्रोस्कोप',
+        'objective': 'ऑब्जेक्टिव',
+        'eyepiece': 'आईपीस',
+        'astronomical': 'एस्ट्रोनॉमिकल',
+        'telescope': 'टेलीस्कोप',
+        'interference': 'इंटरफेरेंस',
+        'soap': 'सोप',
+        'bubble': 'बबल',
+        'diffraction': 'डिफ्रैक्शन',
+        'cd': 'सी डी',
+        'dvd': 'डी वी डी',
+        'polarisation': 'पोलराइज़ेशन',
+        'polaroid': 'पोलेरॉइड',
+        'sunglasses': 'सनग्लासेस',
+        'glare': 'ग्लेयर',
+        'formula': 'फॉर्मूला',
+        '1/f': 'एक बटा एफ',
+        '1/v': 'एक बटा वी',
+        '1/u': 'एक बटा यू',
+        'snells': 'स्नेल्स',
+        'law': 'लॉ',
+        'sin(i_c)': 'साइन आई सी',
+        '1': 'एक',
+        'n': 'एन',
+        'denser': 'डेंसर',
+        'to': 'टू',
+        'rarer': 'रेयरर',
+        'medium': 'मीडियम',
+        'when': 'व्हेन',
+        'i': 'आई',
+        'i_c': 'आई सी',
+        'makers': 'मेकर्स',
+        '(n-1)(1/r₁': 'एन माइनस वन गुणा एक बटा आर वन',
+        '1/r₂)': 'एक बटा आर टू',
+        'power': 'पावर',
+        '100': 'सौ',
+        'f(cm)': 'एफ सेंटीमीटर',
+        'dioptre': 'डायोप्टर',
+        'prism': 'प्रिज्म',
+        'deviation': 'डेविएशन',
+        'sin[(a+δ_m)/2]': 'साइन ए प्लस डेल्टा एम बटा दो',
+        'sin(a/2)': 'साइन ए बटा दो',
+        'at': 'एट',
+        'minimum': 'मिनिमम',
+        'e': 'ई',
+        'r₁': 'आर वन',
+        'r₂': 'आर टू',
+        '(l/f_o)(1': 'एल बटा एफ ओ गुणा एक',
+        'd/f_e)': 'डी बटा एफ ई',
+        'final': 'फाइनल',
+        'image': 'इमेज',
+        'least': 'लीस्ट',
+        'distance': 'डिस्टेंस',
+        'd': 'डी',
+        '25': 'पच्चीस',
+        'cm': 'सेंटीमीटर',
+        'f_o': 'एफ ओ',
+        'f_e': 'एफ ई',
+        'tube': 'ट्यूब',
+        'length': 'लेंथ',
+        'l': 'एल',
+        'adj.)': 'एडजस्टमेंट',
+        'ydse': 'वाई डी एस ई',
+        'fringe': 'फ्रिंज',
+        'width': 'विड्थ',
+        'β': 'बीटा',
+        'λd': 'लैम्ब्डा डी',
+        'i_max': 'आई मैक्स',
+        'i_min': 'आई मिन',
+        '(a₁': 'ए वन',
+        'a₂)²': 'ए टू का वर्ग',
+        'single': 'सिंगल',
+        'slit': 'स्लिट',
+        'central': 'सेंट्रल',
+        '2λd': 'दो लैम्ब्डा डी',
+        'a': 'ए',
+        'double': 'डबल',
+        'the': 'द',
+        'secondary': 'सेकेंडरी',
+        'maxima': 'मैक्सिमा'
+      };
+
+      function toHindiPronunciation(rawToken) {
+        const trimmed = rawToken.trim();
+        if (!trimmed) return ' ';
+        const lowerTrimmed = trimmed.toLowerCase();
+        if (phoneticDict[lowerTrimmed]) return phoneticDict[lowerTrimmed];
+        const clean = trimmed.replace(/[()•:,;—–'"!?]/g, '').trim();
+        if (!clean) return ' ';
+        const lowerClean = clean.toLowerCase();
+        if (phoneticDict[lowerClean]) return phoneticDict[lowerClean];
+        return clean
+          .replace(/&/g, 'और')
+          .replace(/=/g, 'बराबर')
+          .replace(/\+/g, 'प्लस')
+          .replace(/-/g, 'माइनस')
+          .replace(/\//g, 'बटा')
+          .replace(/</g, 'से कम')
+          .replace(/>/g, 'से अधिक');
+      }
+
+      function preparePageTextSpans(containerEl) {
+        if (!containerEl) return [];
+        const targets = containerEl.querySelectorAll('p, li, .f-card-title, .f-card-eq, .f-card-desc');
+        const allSpans = [];
+        targets.forEach(targetEl => {
+          if (targetEl.querySelector('.tts-word')) {
+            targetEl.querySelectorAll('.tts-word').forEach(s => allSpans.push(s));
+            return;
+          }
+          const walker = document.createTreeWalker(targetEl, NodeFilter.SHOW_TEXT, null);
+          const textNodes = [];
+          let node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue && node.nodeValue.trim().length > 0) textNodes.push(node);
+          }
+          textNodes.forEach(tNode => {
+            const tokens = tNode.nodeValue.split(/(\s+)/);
+            const frag = document.createDocumentFragment();
+            tokens.forEach(token => {
+              if (token.trim().length > 0) {
+                const span = document.createElement('span');
+                span.className = 'tts-word';
+                span.textContent = token;
+                frag.appendChild(span);
+                allSpans.push(span);
+              } else {
+                frag.appendChild(document.createTextNode(token));
+              }
+            });
+            tNode.parentNode.replaceChild(frag, tNode);
+          });
+        });
+        return allSpans;
+      }
+
+      const pageTextWordMaps = {};
+      function rebuildAllPageWordMaps() {
+        bookRoot.querySelectorAll('.page-text-highlight').forEach(area => {
+          const pIdx = parseInt(area.getAttribute('data-page-text'), 10);
+          pageTextWordMaps[pIdx] = preparePageTextSpans(area);
+        });
+      }
+      rebuildAllPageWordMaps();
+
+      function clearAllWordHighlights() {
+        if (fallbackTimer) {
+          clearInterval(fallbackTimer);
+          fallbackTimer = null;
+        }
+        bookRoot.querySelectorAll('.tts-word.active-word').forEach(el => el.classList.remove('active-word'));
+      }
+
+      function highlightWordAt(index) {
+        if (!activeWordSpans || activeWordSpans.length === 0) return;
+        const clamped = Math.max(0, Math.min(activeWordSpans.length - 1, index));
+        currentWordIndex = clamped;
+        activeWordSpans.forEach((span, i) => span.classList.toggle('active-word', i === clamped));
+        const currentSpan = activeWordSpans[clamped];
+        if (currentSpan) {
+          const scrollParent = currentSpan.closest('.theory-sidebar, .revision-workspace');
+          if (scrollParent) {
+            const spanRect = currentSpan.getBoundingClientRect();
+            const parentRect = scrollParent.getBoundingClientRect();
+            if (spanRect.bottom > parentRect.bottom - 20 || spanRect.top < parentRect.top + 20) {
+              currentSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        }
+      }
+
+      function loadHindiVoice() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        hindiVoice =
+          voices.find(v => v.lang === 'hi-IN' && v.name.toLowerCase().includes('google')) ||
+          voices.find(v => v.lang === 'hi-IN') ||
+          voices.find(v => v.lang.toLowerCase().startsWith('hi')) ||
+          null;
+      }
+
+      if ('speechSynthesis' in window) {
+        loadHindiVoice();
+        window.speechSynthesis.addEventListener('voiceschanged', loadHindiVoice);
+      }
+
+      function updateTtsUI(speakingState, pausedState = false) {
+        isSpeaking = speakingState;
+        isPaused = pausedState;
+        if (speakingState && !pausedState) {
+          ttsToggleBtn.classList.add('speaking');
+          ttsIcon.textContent = '⏸';
+          ttsLabel.textContent = 'रोकें (Pause)';
+          ttsStopBtn.classList.add('visible');
+        } else if (speakingState && pausedState) {
+          ttsToggleBtn.classList.remove('speaking');
+          ttsIcon.textContent = '▶';
+          ttsLabel.textContent = 'जारी रखें';
+          ttsStopBtn.classList.add('visible');
+        } else {
+          ttsToggleBtn.classList.remove('speaking');
+          ttsIcon.textContent = '🔊';
+          ttsLabel.textContent = 'सुनें (Hindi)';
+          ttsStopBtn.classList.remove('visible');
+        }
+      }
+
+      function speakPageTextWithHighlight(wordSpans) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        clearAllWordHighlights();
+        loadHindiVoice();
+
+        activeWordSpans = wordSpans || [];
+        if (activeWordSpans.length === 0) return;
+
+        let speechString = '';
+        const wordOffsets = [];
+        activeWordSpans.forEach((span, idx) => {
+          const spokenWord = toHindiPronunciation(span.textContent);
+          const startChar = speechString.length;
+          speechString += spokenWord + ' ';
+          const endChar = speechString.length;
+          wordOffsets.push({ start: startChar, end: endChar, index: idx });
+        });
+
+        const utterance = new SpeechSynthesisUtterance(speechString.trim());
+        utterance.lang = 'hi-IN';
+        if (hindiVoice) utterance.voice = hindiVoice;
+        utterance.rate = 0.95;
+        utterance.pitch = 1.0;
+
+        boundaryTriggered = false;
+        currentWordIndex = 0;
+
+        utterance.onstart = () => {
+          updateTtsUI(true, false);
+          highlightWordAt(0);
+          const totalChars = Math.max(1, speechString.length);
+          const estimatedTotalMs = totalChars * 72;
+          let elapsedMs = 0;
+          const tickMs = 60;
+          fallbackTimer = setInterval(() => {
+            if (boundaryTriggered || isPaused) return;
+            elapsedMs += tickMs;
+            const targetChar = (elapsedMs / estimatedTotalMs) * totalChars;
+            for (let i = 0; i < wordOffsets.length; i++) {
+              if (targetChar >= wordOffsets[i].start && targetChar < wordOffsets[i].end) {
+                highlightWordAt(wordOffsets[i].index);
+                break;
+              }
+            }
+            if (elapsedMs >= estimatedTotalMs) clearInterval(fallbackTimer);
+          }, tickMs);
+        };
+
+        utterance.onboundary = (event) => {
+          if (typeof event.charIndex === 'number') {
+            boundaryTriggered = true;
+            const charPos = event.charIndex;
+            let matched = currentWordIndex;
+            for (let i = 0; i < wordOffsets.length; i++) {
+              if (charPos >= wordOffsets[i].start && charPos < wordOffsets[i].end) {
+                matched = wordOffsets[i].index;
+                break;
+              }
+            }
+            highlightWordAt(matched);
+          }
+        };
+
+        utterance.onend = () => {
+          clearAllWordHighlights();
+          updateTtsUI(false, false);
+        };
+
+        utterance.onerror = () => {
+          clearAllWordHighlights();
+          updateTtsUI(false, false);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      }
+
+      window.togglePageTTS = function () {
+        if (!('speechSynthesis' in window)) return;
+        if (isSpeaking && !isPaused) {
+          window.speechSynthesis.pause();
+          updateTtsUI(true, true);
+          return;
+        }
+        if (isSpeaking && isPaused) {
+          window.speechSynthesis.resume();
+          updateTtsUI(true, false);
+          return;
+        }
+        const area = bookRoot.querySelector(`.page-text-highlight[data-page-text="${currentPage}"]`);
+        const spans = preparePageTextSpans(area);
+        pageTextWordMaps[currentPage] = spans;
+        speakPageTextWithHighlight(spans);
+      };
+
+      window.stopHindiTTS = function () {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        clearAllWordHighlights();
+        updateTtsUI(false, false);
+      };
+
+      const pages = Array.from(bookRoot.querySelectorAll('.full-page'));
+      const totalPages = pages.length;
+      const prevBtn = bookById('prev-btn');
+      const nextBtn = bookById('next-btn');
+      const pageIndicator = bookById('page-indicator');
+      const navDotsContainer = bookById('nav-dots');
+      const stage = bookById('stage');
+
+      let currentPage = 0;
+
+      pages.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (idx === 0 ? ' active' : '');
+        dot.title = `Go to Page ${idx + 1}`;
+        dot.onclick = () => window.goToPage(idx);
+        navDotsContainer.appendChild(dot);
+      });
+      const dots = Array.from(navDotsContainer.querySelectorAll('.dot'));
+
+      function configureHiDpiCanvas(canvas, cssW, cssH) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const safeW = Math.max(260, Math.floor(cssW));
+        const safeH = Math.max(200, Math.floor(cssH));
+        canvas.width = Math.floor(safeW * dpr);
+        canvas.height = Math.floor(safeH * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: safeW, h: safeH, ctx };
+      }
+
+      function resizeAllCanvases() {
+        resizePrismCanvas();
+        resizeMirrorCanvas();
+        resizeTirCanvas();
+        resizeLensCanvas();
+        resizeWaveCanvas();
+      }
+
+      function updatePages(animate = true) {
+        window.stopHindiTTS();
+        pages.forEach((page, idx) => {
+          if (animate) {
+            page.classList.remove('dragging');
+            page.classList.add('turning');
+            setTimeout(() => page.classList.remove('turning'), 900);
+          }
+          if (idx < currentPage) {
+            page.classList.add('flipped');
+            page.style.transform = 'rotateY(-180deg)';
+            page.style.zIndex = idx + 1;
+          } else {
+            page.classList.remove('flipped');
+            page.style.transform = 'rotateY(0deg)';
+            page.style.zIndex = totalPages - idx;
+          }
+        });
+        prevBtn.disabled = currentPage === 0;
+        nextBtn.disabled = currentPage === totalPages - 1;
+        pageIndicator.textContent = `Page ${currentPage + 1} / ${totalPages}`;
+        dots.forEach((d, idx) => d.classList.toggle('active', idx === currentPage));
+        requestAnimationFrame(resizeAllCanvases);
+      }
+
+      window.flipNext = function () {
+        if (currentPage < totalPages - 1) {
+          currentPage++;
+          updatePages(true);
+        }
+      };
+
+      window.flipPrev = function () {
+        if (currentPage > 0) {
+          currentPage--;
+          updatePages(true);
+        }
+      };
+
+      window.goToPage = function (targetIdx) {
+        if (targetIdx >= 0 && targetIdx < totalPages) {
+          currentPage = targetIdx;
+          updatePages(true);
+        }
+      };
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        const rect = bookRoot.getBoundingClientRect();
+        const inView = rect.top < window.innerHeight * 0.65 && rect.bottom > window.innerHeight * 0.35;
+        if (!inView) return;
+        if (e.key === 'ArrowRight') window.flipNext();
+        if (e.key === 'ArrowLeft') window.flipPrev();
+      });
+
+      let isFlippingDrag = false;
+      let flipStartX = 0;
+      let flipDir = null;
+      let dragPageEl = null;
+
+      function handleStageDown(e) {
+        if (
+          e.target.closest('.interactive-zone') ||
+          e.target.closest('.floating-nav') ||
+          e.target.closest('.edge-turn-zone') ||
+          e.target.closest('.quiz-option')
+        ) return;
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const halfW = stage.clientWidth * 0.5;
+        if (clientX >= halfW && currentPage < totalPages - 1) {
+          flipDir = 'next';
+          dragPageEl = pages[currentPage];
+        } else if (clientX < halfW && currentPage > 0) {
+          flipDir = 'prev';
+          dragPageEl = pages[currentPage - 1];
+        } else return;
+
+        isFlippingDrag = true;
+        flipStartX = clientX;
+        dragPageEl.classList.add('dragging');
+        dragPageEl.style.zIndex = totalPages + 15;
+      }
+
+      function handleStageMove(e) {
+        if (!isFlippingDrag || !dragPageEl) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const deltaX = clientX - flipStartX;
+        const span = Math.max(200, stage.clientWidth * 0.65);
+        let angle = 0;
+        if (flipDir === 'next') angle = -Math.max(0, Math.min(1, -deltaX / span)) * 180;
+        else angle = -180 + Math.max(0, Math.min(1, deltaX / span)) * 180;
+        dragPageEl.style.transform = `rotateY(${angle}deg)`;
+      }
+
+      function handleStageUp(e) {
+        if (!isFlippingDrag || !dragPageEl) return;
+        const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+        const deltaX = clientX - flipStartX;
+        isFlippingDrag = false;
+        dragPageEl.classList.remove('dragging');
+        if (flipDir === 'next' && deltaX < -70) window.flipNext();
+        else if (flipDir === 'prev' && deltaX > 70) window.flipPrev();
+        else updatePages(true);
+        dragPageEl = null;
+        flipDir = null;
+      }
+
+      stage.addEventListener('mousedown', handleStageDown);
+      window.addEventListener('mousemove', handleStageMove);
+      window.addEventListener('mouseup', handleStageUp);
+      stage.addEventListener('touchstart', handleStageDown, { passive: true });
+      window.addEventListener('touchmove', handleStageMove, { passive: true });
+      window.addEventListener('touchend', handleStageUp);
+
+      const prismCanvas = bookById('canvas-prism-cover');
+      const prismAngleSlider = bookById('prism-angle');
+      const prismNSlider = bookById('prism-n');
+      const prismNVal = bookById('prism-n-val');
+      const dispersionToggle = bookById('dispersion-toggle');
+      const autoRotatePrism = bookById('auto-rotate-prism');
+
+      let pYaw = 0.38, pPitch = 0.22;
+      let isDraggingPrism = false, lastPX = 0, lastPY = 0;
+      let prismCssW = 1200, prismCssH = 700, pCtx = prismCanvas.getContext('2d');
+
+      const bgPhotons = Array.from({ length: 75 }, () => ({
+        x: Math.random() * 1920,
+        y: Math.random() * 1080,
+        r: Math.random() * 2 + 0.6,
+        vx: Math.random() * 0.4 + 0.1
+      }));
+
+      function resizePrismCanvas() {
+        const cssW = stage.clientWidth || bookRoot.clientWidth || window.innerWidth;
+        const cssH = stage.clientHeight || bookRoot.clientHeight || window.innerHeight;
+        const info = configureHiDpiCanvas(prismCanvas, cssW, cssH);
+        prismCssW = info.w;
+        prismCssH = info.h;
+        pCtx = info.ctx;
+      }
+
+      prismCanvas.addEventListener('mousedown', (e) => { isDraggingPrism = true; lastPX = e.clientX; lastPY = e.clientY; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDraggingPrism) return;
+        pYaw += (e.clientX - lastPX) * 0.008;
+        pPitch += (e.clientY - lastPY) * 0.008;
+        lastPX = e.clientX;
+        lastPY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => { isDraggingPrism = false; });
+
+      prismCanvas.addEventListener('touchstart', (e) => {
+        isDraggingPrism = true;
+        lastPX = e.touches[0].clientX;
+        lastPY = e.touches[0].clientY;
+      }, { passive: true });
+      prismCanvas.addEventListener('touchmove', (e) => {
+        if (!isDraggingPrism) return;
+        pYaw += (e.touches[0].clientX - lastPX) * 0.01;
+        pPitch += (e.touches[0].clientY - lastPY) * 0.01;
+        lastPX = e.touches[0].clientX;
+        lastPY = e.touches[0].clientY;
+      }, { passive: true });
+      window.addEventListener('touchend', () => { isDraggingPrism = false; });
+
+      function projectPrismPoint(x, y, z, cx, cy, scale) {
+        const cosX = Math.cos(pPitch), sinX = Math.sin(pPitch);
+        const y1 = y * cosX - z * sinX;
+        const z1 = y * sinX + z * cosX;
+        const cosY = Math.cos(pYaw), sinY = Math.sin(pYaw);
+        const x2 = x * cosY + z1 * sinY;
+        const z2 = -x * sinY + z1 * cosY;
+        const fov = 4.5;
+        const factor = fov / (fov + z2);
+        return { x: cx + x2 * scale * factor, y: cy + y1 * scale * factor };
+      }
+
+      function animatePrismCover() {
+        if (currentPage === 0) {
+          const w = prismCssW, h = prismCssH;
+          pCtx.fillStyle = '#050811';
+          pCtx.fillRect(0, 0, w, h);
+
+          pCtx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+          bgPhotons.forEach(pt => {
+            pt.x += pt.vx;
+            if (pt.x > w) pt.x = 0;
+            pCtx.beginPath();
+            pCtx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            pCtx.fill();
+          });
+
+          if (!isDraggingPrism && autoRotatePrism.checked) pYaw += 0.006;
+
+          const nVal = parseFloat(prismNSlider.value);
+          prismNVal.textContent = nVal.toFixed(2);
+          const userTilt = parseFloat(prismAngleSlider.value) * (Math.PI / 180);
+
+          const cx = w > 900 ? w * 0.68 : w * 0.52;
+          const cy = w > 900 ? h * 0.48 : h * 0.32;
+          const size = Math.min(w, h) * (w > 900 ? 0.21 : 0.15);
+
+          const rawVerts = [
+            [0, -1.15, -0.65], [-1.05, 0.85, -0.65], [1.05, 0.85, -0.65],
+            [0, -1.15, 0.65], [-1.05, 0.85, 0.65], [1.05, 0.85, 0.65]
+          ];
+
+          const tiltedVerts = rawVerts.map(([vx, vy, vz]) => [
+            vx * Math.cos(userTilt) - vy * Math.sin(userTilt),
+            vx * Math.sin(userTilt) + vy * Math.cos(userTilt),
+            vz
+          ]);
+
+          const pts = tiltedVerts.map(v => projectPrismPoint(v[0], v[1], v[2], cx, cy, size));
+          const entryPt = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
+          const exitPt = { x: (pts[0].x + pts[2].x) * 0.5, y: (pts[0].y + pts[2].y) * 0.5 };
+
+          pCtx.save();
+          pCtx.strokeStyle = '#ffffff';
+          pCtx.lineWidth = 5;
+          pCtx.shadowColor = '#ffffff';
+          pCtx.shadowBlur = 18;
+          pCtx.beginPath();
+          pCtx.moveTo(cx - size * 2.4, entryPt.y + size * 0.45);
+          pCtx.lineTo(entryPt.x, entryPt.y);
+          pCtx.stroke();
+          pCtx.restore();
+
+          const vibgyor = [
+            { color: '#ef4444', shift: 0.18 },
+            { color: '#f97316', shift: 0.25 },
+            { color: '#eab308', shift: 0.32 },
+            { color: '#22c55e', shift: 0.39 },
+            { color: '#3b82f6', shift: 0.46 },
+            { color: '#6366f1', shift: 0.53 },
+            { color: '#a855f7', shift: 0.60 }
+          ];
+
+          const raysToDraw = dispersionToggle.checked ? vibgyor : [{ color: '#ffffff', shift: 0.34 }];
+          const deviationFactor = (nVal - 1.0) * 1.35;
+
+          raysToDraw.forEach((band, idx) => {
+            const spread = dispersionToggle.checked ? (idx - 3) * 5.5 : 0;
+            const internalEndY = exitPt.y + spread * 0.45;
+            const farX = w + 60;
+            const farY = internalEndY + (farX - exitPt.x) * (band.shift * deviationFactor);
+            pCtx.save();
+            pCtx.strokeStyle = band.color;
+            pCtx.lineWidth = dispersionToggle.checked ? 4.2 : 5;
+            pCtx.shadowColor = band.color;
+            pCtx.shadowBlur = 14;
+            pCtx.beginPath();
+            pCtx.moveTo(entryPt.x, entryPt.y);
+            pCtx.lineTo(exitPt.x, internalEndY);
+            pCtx.lineTo(farX, farY);
+            pCtx.stroke();
+            pCtx.restore();
+          });
+
+          const faces = [[0, 1, 2], [3, 4, 5], [0, 1, 4, 3], [0, 2, 5, 3], [1, 2, 5, 4]];
+          pCtx.save();
+          pCtx.strokeStyle = '#38bdf8';
+          pCtx.lineWidth = 2;
+          pCtx.shadowColor = '#38bdf8';
+          pCtx.shadowBlur = 14;
+          faces.forEach(f => {
+            pCtx.beginPath();
+            f.forEach((idx, i) => {
+              if (i === 0) pCtx.moveTo(pts[idx].x, pts[idx].y);
+              else pCtx.lineTo(pts[idx].x, pts[idx].y);
+            });
+            pCtx.closePath();
+            pCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+            pCtx.fill();
+            pCtx.stroke();
+          });
+          pCtx.restore();
+        }
+        requestAnimationFrame(animatePrismCover);
+      }
+
+      const mirrorCanvas = bookById('canvas-mirror');
+      const objDistSlider = bookById('obj-dist-slider');
+      const objDistLabel = bookById('obj-dist-label');
+      let mirrorType = 'concave';
+      let mirrorCssW = 600, mirrorCssH = 380, mCtx = mirrorCanvas.getContext('2d');
+
+      function resizeMirrorCanvas() {
+        const rect = mirrorCanvas.getBoundingClientRect();
+        const info = configureHiDpiCanvas(
+          mirrorCanvas,
+          rect.width > 50 ? rect.width : (stage.clientWidth || 1000) * 0.58,
+          rect.height > 50 ? rect.height : (stage.clientHeight || 700) * 0.55
+        );
+        mirrorCssW = info.w; mirrorCssH = info.h; mCtx = info.ctx;
+        drawMirrorSim();
+      }
+
+      window.setMirrorType = function (type) {
+        mirrorType = type;
+        bookById('btn-concave').classList.toggle('active', type === 'concave');
+        bookById('btn-convex').classList.toggle('active', type === 'convex');
+        drawMirrorSim();
+      };
+
+      objDistSlider.addEventListener('input', drawMirrorSim);
+
+      function drawMirrorSim() {
+        const w = mirrorCssW, h = mirrorCssH;
+        mCtx.fillStyle = '#03060f';
+        mCtx.fillRect(0, 0, w, h);
+
+        const poleX = w * 0.62, axisY = h * 0.52;
+        const scale = Math.min(w, h) / 420;
+        const fCm = mirrorType === 'concave' ? -10 : 10;
+        const fPx = fCm * 10 * scale, cPx = fPx * 2;
+        const uCm = -(parseFloat(objDistSlider.value) / 10);
+        const uPx = uCm * 10 * scale;
+        objDistLabel.textContent = `${uCm.toFixed(1)} cm`;
+
+        mCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        mCtx.lineWidth = 1.5;
+        mCtx.setLineDash([6, 6]);
+        mCtx.beginPath(); mCtx.moveTo(20, axisY); mCtx.lineTo(w - 20, axisY); mCtx.stroke();
+        mCtx.setLineDash([]);
+
+        const radius = Math.max(24, Math.abs(cPx));
+        mCtx.strokeStyle = '#38bdf8'; mCtx.lineWidth = 4;
+        mCtx.beginPath();
+        if (mirrorType === 'concave') mCtx.arc(poleX + cPx, axisY, radius, -0.42, 0.42);
+        else mCtx.arc(poleX + cPx, axisY, radius, Math.PI - 0.42, Math.PI + 0.42);
+        mCtx.stroke();
+
+        [
+          { x: poleX, label: 'P', color: '#ffffff' },
+          { x: poleX + fPx, label: 'F', color: '#fbbf24' },
+          { x: poleX + cPx, label: 'C', color: '#a78bfa' }
+        ].forEach(pt => {
+          mCtx.fillStyle = pt.color;
+          mCtx.beginPath(); mCtx.arc(pt.x, axisY, 4, 0, Math.PI * 2); mCtx.fill();
+          mCtx.font = 'bold 12px sans-serif';
+          mCtx.fillText(pt.label, pt.x - 4, axisY + 18);
+        });
+
+        const objX = poleX + uPx, objH = 52 * scale;
+        mCtx.strokeStyle = '#34d399'; mCtx.lineWidth = 3;
+        mCtx.beginPath(); mCtx.moveTo(objX, axisY); mCtx.lineTo(objX, axisY - objH); mCtx.stroke();
+        mCtx.fillStyle = '#34d399';
+        mCtx.fillText('Object', objX - 18, axisY - objH - 8);
+
+        let vCm, mVal, nature;
+        if (Math.abs(uCm - fCm) < 0.15) {
+          vCm = Infinity; mVal = Infinity; nature = 'At Infinity (अपरिमित)';
+        } else {
+          vCm = (fCm * uCm) / (uCm - fCm);
+          mVal = -vCm / uCm;
+          nature = vCm < 0 ? 'Real & Inverted' : 'Virtual & Erect';
+        }
+
+        bookById('m-stat-f').textContent = `${fCm.toFixed(1)} cm`;
+        bookById('m-stat-v').textContent = Number.isFinite(vCm) ? `${vCm.toFixed(1)} cm` : '∞';
+        bookById('m-stat-m').textContent = Number.isFinite(mVal) ? `${mVal.toFixed(2)}x` : '∞';
+        bookById('m-stat-nature').textContent = nature;
+
+        const hitY = axisY - objH;
+        mCtx.strokeStyle = '#facc15'; mCtx.lineWidth = 2;
+        mCtx.beginPath(); mCtx.moveTo(objX, hitY); mCtx.lineTo(poleX, hitY); mCtx.stroke();
+
+        if (Number.isFinite(vCm)) {
+          const imgX = poleX + vCm * 10 * scale, imgH = objH * mVal, imgTipY = axisY - imgH;
+          mCtx.strokeStyle = '#f59e0b';
+          mCtx.beginPath(); mCtx.moveTo(poleX, hitY);
+          if (vCm < 0) mCtx.lineTo(imgX, imgTipY);
+          else {
+            mCtx.lineTo(20, hitY + (poleX - 20) * ((hitY - axisY) / Math.max(1, Math.abs(fPx))));
+            mCtx.stroke(); mCtx.setLineDash([4, 4]); mCtx.beginPath(); mCtx.moveTo(poleX, hitY); mCtx.lineTo(imgX, imgTipY);
+          }
+          mCtx.stroke(); mCtx.setLineDash([]);
+
+          mCtx.strokeStyle = '#f472b6';
+          mCtx.beginPath(); mCtx.moveTo(objX, hitY); mCtx.lineTo(poleX, axisY);
+          if (vCm < 0) mCtx.lineTo(imgX, imgTipY);
+          else {
+            mCtx.lineTo(20, axisY + (poleX - 20) * (objH / Math.max(1, Math.abs(uPx))));
+            mCtx.stroke(); mCtx.setLineDash([4, 4]); mCtx.beginPath(); mCtx.moveTo(poleX, axisY); mCtx.lineTo(imgX, imgTipY);
+          }
+          mCtx.stroke(); mCtx.setLineDash([]);
+
+          mCtx.strokeStyle = vCm < 0 ? '#fb7185' : '#38bdf8'; mCtx.lineWidth = 3;
+          mCtx.beginPath(); mCtx.moveTo(imgX, axisY); mCtx.lineTo(imgX, imgTipY); mCtx.stroke();
+          mCtx.fillStyle = vCm < 0 ? '#fb7185' : '#38bdf8';
+          mCtx.fillText('Image', imgX - 16, imgTipY + (imgH > 0 ? -8 : 16));
+        }
+      }
+
+      const tirCanvas = bookById('canvas-tir');
+      const tirMedium = bookById('tir-medium');
+      const incidentSlider = bookById('incident-angle');
+      const incidentValLabel = bookById('incident-angle-val');
+      let tirCssW = 600, tirCssH = 380, tCtx = tirCanvas.getContext('2d');
+
+      function resizeTirCanvas() {
+        const rect = tirCanvas.getBoundingClientRect();
+        const info = configureHiDpiCanvas(
+          tirCanvas,
+          rect.width > 50 ? rect.width : (stage.clientWidth || 1000) * 0.58,
+          rect.height > 50 ? rect.height : (stage.clientHeight || 700) * 0.55
+        );
+        tirCssW = info.w; tirCssH = info.h; tCtx = info.ctx;
+        drawTirSim();
+      }
+
+      tirMedium.addEventListener('change', drawTirSim);
+      incidentSlider.addEventListener('input', drawTirSim);
+
+      function drawTirSim() {
+        const w = tirCssW, h = tirCssH;
+        tCtx.fillStyle = '#03060f'; tCtx.fillRect(0, 0, w, h);
+
+        const n1 = parseFloat(tirMedium.value), n2 = 1.00;
+        const iDeg = parseFloat(incidentSlider.value);
+        incidentValLabel.textContent = `${iDeg}°`;
+        const critDeg = (Math.asin(n2 / n1) * 180) / Math.PI;
+        bookById('tir-crit-val').textContent = `${critDeg.toFixed(1)}°`;
+
+        const splitY = h * 0.46, hitX = w * 0.42;
+        tCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+        tCtx.fillRect(0, splitY, w, h - splitY);
+
+        tCtx.strokeStyle = '#38bdf8'; tCtx.lineWidth = 2;
+        tCtx.beginPath(); tCtx.moveTo(0, splitY); tCtx.lineTo(w, splitY); tCtx.stroke();
+
+        tCtx.strokeStyle = 'rgba(255,255,255,0.3)'; tCtx.setLineDash([5, 5]);
+        tCtx.beginPath(); tCtx.moveTo(hitX, 20); tCtx.lineTo(hitX, h - 20); tCtx.stroke();
+        tCtx.setLineDash([]);
+
+        tCtx.fillStyle = '#94a3b8'; tCtx.font = 'bold 12px sans-serif';
+        tCtx.fillText('Rarer Medium: Air (n₂ = 1.00)', 14, splitY - 12);
+        tCtx.fillText(`Denser Medium (n₁ = ${n1.toFixed(2)})`, 14, splitY + 20);
+
+        const iRad = (iDeg * Math.PI) / 180;
+        const rayLen = Math.min(w, h) * 0.42;
+        tCtx.strokeStyle = '#fde047'; tCtx.lineWidth = 3.5; tCtx.shadowColor = '#fde047'; tCtx.shadowBlur = 10;
+        tCtx.beginPath();
+        tCtx.moveTo(hitX - Math.sin(iRad) * rayLen, splitY + Math.cos(iRad) * rayLen);
+        tCtx.lineTo(hitX, splitY);
+        tCtx.stroke();
+        tCtx.shadowBlur = 0;
+
+        const sinR = (n1 / n2) * Math.sin(iRad);
+        const statusEl = bookById('tir-status-val');
+        if (sinR <= 1.0) {
+          const rRad = Math.asin(sinR);
+          statusEl.textContent = `Refracted r = ${((rRad * 180) / Math.PI).toFixed(1)}°`;
+          statusEl.style.color = '#34d399';
+          tCtx.strokeStyle = '#34d399'; tCtx.lineWidth = 3;
+          tCtx.beginPath();
+          tCtx.moveTo(hitX, splitY);
+          tCtx.lineTo(hitX + Math.sin(rRad) * rayLen, splitY - Math.cos(rRad) * rayLen);
+          tCtx.stroke();
+        } else {
+          statusEl.textContent = 'TIR Occurring! 🔥';
+          statusEl.style.color = '#f43f5e';
+          tCtx.strokeStyle = '#f43f5e'; tCtx.lineWidth = 3.5; tCtx.shadowColor = '#f43f5e'; tCtx.shadowBlur = 12;
+          tCtx.beginPath();
+          tCtx.moveTo(hitX, splitY);
+          tCtx.lineTo(hitX + Math.sin(iRad) * rayLen, splitY + Math.cos(iRad) * rayLen);
+          tCtx.stroke();
+          tCtx.shadowBlur = 0;
+
+          const fx = w * 0.66, fy = splitY + 35, fw = w * 0.30, fh = 48;
+          tCtx.strokeStyle = '#38bdf8'; tCtx.lineWidth = 2;
+          tCtx.strokeRect(fx, fy, fw, fh);
+          tCtx.fillStyle = '#38bdf8'; tCtx.fillText('Optical Fiber TIR Zig-Zag', fx, fy - 8);
+
+          tCtx.strokeStyle = '#f43f5e'; tCtx.lineWidth = 2;
+          tCtx.beginPath(); tCtx.moveTo(fx, fy + fh * 0.5);
+          for (let b = 1; b <= 4; b++) {
+            tCtx.lineTo(fx + (fw / 4) * b, b % 2 === 1 ? fy + 3 : fy + fh - 3);
+          }
+          tCtx.stroke();
+        }
+      }
+
+      const lensCanvas = bookById('canvas-lens');
+      const spectacleToggle = bookById('spectacle-toggle');
+      let eyeMode = 'normal';
+      let lensCssW = 600, lensCssH = 380, lCtx = lensCanvas.getContext('2d');
+
+      function resizeLensCanvas() {
+        const rect = lensCanvas.getBoundingClientRect();
+        const info = configureHiDpiCanvas(
+          lensCanvas,
+          rect.width > 50 ? rect.width : (stage.clientWidth || 1000) * 0.58,
+          rect.height > 50 ? rect.height : (stage.clientHeight || 700) * 0.55
+        );
+        lensCssW = info.w; lensCssH = info.h; lCtx = info.ctx;
+        drawLensEyeSim();
+      }
+
+      window.setEyeMode = function (mode) {
+        eyeMode = mode;
+        ['normal', 'myopia', 'hyper'].forEach(m => bookById(`eye-${m}`).classList.toggle('active', m === mode));
+        const desc = bookById('eye-desc-text');
+        if (mode === 'normal') {
+          desc.innerHTML = '<strong>सामान्य आँख (Normal Eye):</strong> दूर से आने वाली समानांतर किरणें आँख के उत्तल लेंस (Convex Lens) से अपवर्तित होकर सीधे <strong>Retina</strong> पर फोकस होती हैं।';
+        } else if (mode === 'myopia') {
+          desc.innerHTML = '<strong>Myopia (निकट दृष्टि दोष):</strong> दूर की वस्तु धुंधली दिखती है क्योंकि किरणें Retina से <em>पहले</em> फोकस हो जाती हैं। <strong>Concave Lens (अवतल लेंस)</strong> का चश्मा किरणों को फैलाकर सही Retina पर लाता है।';
+        } else {
+          desc.innerHTML = '<strong>Hypermetropia (दूर दृष्टि दोष):</strong> पास की वस्तु धुंधली दिखती है क्योंकि किरणें Retina के <em>पीछे</em> फोकस होती हैं। <strong>Convex Lens (उत्तल लेंस)</strong> का चश्मा इन्हें Retina पर केंद्रित करता है।';
+        }
+        const page4Area = bookRoot.querySelector('.page-text-highlight[data-page-text="3"]');
+        pageTextWordMaps[3] = preparePageTextSpans(page4Area);
+        if (isSpeaking && currentPage === 3) speakPageTextWithHighlight(pageTextWordMaps[3]);
+        drawLensEyeSim();
+      };
+
+      spectacleToggle.addEventListener('change', drawLensEyeSim);
+
+      function drawLensEyeSim() {
+        const w = lensCssW, h = lensCssH;
+        lCtx.fillStyle = '#03060f'; lCtx.fillRect(0, 0, w, h);
+
+        const cy = h * 0.5, eyeCenterX = w * 0.65;
+        const eyeRadius = Math.min(w * 0.21, h * 0.34);
+        const corneaX = eyeCenterX - eyeRadius, retinaX = eyeCenterX + eyeRadius;
+        const specX = corneaX - 55, useSpec = spectacleToggle.checked;
+
+        lCtx.strokeStyle = '#94a3b8'; lCtx.lineWidth = 3;
+        lCtx.beginPath(); lCtx.arc(eyeCenterX, cy, eyeRadius, 0, Math.PI * 2); lCtx.stroke();
+
+        lCtx.strokeStyle = '#f43f5e'; lCtx.lineWidth = 5;
+        lCtx.beginPath(); lCtx.arc(eyeCenterX, cy, eyeRadius, -0.55, 0.55); lCtx.stroke();
+        lCtx.fillStyle = '#fda4af'; lCtx.font = 'bold 12px sans-serif';
+        lCtx.fillText('Retina', retinaX + 10, cy + 4);
+
+        lCtx.fillStyle = 'rgba(56, 189, 248, 0.28)'; lCtx.strokeStyle = '#38bdf8'; lCtx.lineWidth = 2;
+        lCtx.beginPath(); lCtx.ellipse(corneaX + 12, cy, 10, eyeRadius * 0.48, 0, 0, Math.PI * 2);
+        lCtx.fill(); lCtx.stroke();
+
+        if (useSpec && eyeMode !== 'normal') {
+          lCtx.strokeStyle = '#34d399'; lCtx.fillStyle = 'rgba(52, 211, 153, 0.2)'; lCtx.lineWidth = 2.5;
+          lCtx.beginPath();
+          if (eyeMode === 'myopia') {
+            lCtx.moveTo(specX - 8, cy - 55); lCtx.quadraticCurveTo(specX, cy, specX - 8, cy + 55);
+            lCtx.lineTo(specX + 8, cy + 55); lCtx.quadraticCurveTo(specX, cy, specX + 8, cy - 55);
+            lCtx.closePath(); lCtx.fillText('Concave Lens (-)', specX - 42, cy - 65);
+          } else {
+            lCtx.ellipse(specX, cy, 9, 55, 0, 0, Math.PI * 2);
+            lCtx.fillText('Convex Lens (+)', specX - 42, cy - 65);
+          }
+          lCtx.fill(); lCtx.stroke();
+        }
+
+        let focusX = retinaX;
+        if (!useSpec) {
+          if (eyeMode === 'myopia') focusX = retinaX - eyeRadius * 0.55;
+          if (eyeMode === 'hyper') focusX = retinaX + eyeRadius * 0.55;
+        }
+
+        [-32, 32].forEach(dy => {
+          lCtx.strokeStyle = '#fde047'; lCtx.lineWidth = 2.5;
+          lCtx.beginPath(); lCtx.moveTo(25, cy + dy);
+          let eyeHitY = cy + dy;
+          if (useSpec && eyeMode !== 'normal') {
+            lCtx.lineTo(specX, cy + dy);
+            eyeHitY = eyeMode === 'myopia' ? cy + dy * 1.25 : cy + dy * 0.72;
+          }
+          lCtx.lineTo(corneaX + 12, eyeHitY); lCtx.lineTo(focusX, cy); lCtx.stroke();
+        });
+
+        lCtx.fillStyle = focusX === retinaX ? '#34d399' : '#ef4444';
+        lCtx.beginPath(); lCtx.arc(focusX, cy, 5, 0, Math.PI * 2); lCtx.fill();
+        lCtx.fillText(focusX === retinaX ? 'Sharp Focus on Retina ✓' : 'Blurred Focus ✗', focusX - 55, cy + eyeRadius + 22);
+      }
+
+      const waveCanvas = bookById('canvas-wave');
+      const lambdaSlider = bookById('wave-lambda');
+      const lambdaVal = bookById('wave-lambda-val');
+      const slitDSlider = bookById('wave-d');
+      const polaroidFilter = bookById('polaroid-filter');
+      let wavePhase = 0;
+      let waveCssW = 600, waveCssH = 380, wCtx = waveCanvas.getContext('2d');
+
+      function resizeWaveCanvas() {
+        const rect = waveCanvas.getBoundingClientRect();
+        const info = configureHiDpiCanvas(
+          waveCanvas,
+          rect.width > 50 ? rect.width : (stage.clientWidth || 1000) * 0.58,
+          rect.height > 50 ? rect.height : (stage.clientHeight || 700) * 0.55
+        );
+        waveCssW = info.w; waveCssH = info.h; wCtx = info.ctx;
+      }
+
+      function wavelengthToRGB(nm) {
+        if (nm < 450) return { r: 168, g: 85, b: 247, name: 'Violet' };
+        if (nm < 495) return { r: 59, g: 130, b: 246, name: 'Blue' };
+        if (nm < 570) return { r: 34, g: 197, b: 94, name: 'Green' };
+        if (nm < 590) return { r: 234, g: 179, b: 8, name: 'Yellow' };
+        if (nm < 620) return { r: 249, g: 115, b: 22, name: 'Orange' };
+        return { r: 239, g: 68, b: 68, name: 'Red' };
+      }
+
+      function animateWaveSim() {
+        if (currentPage === 4) {
+          const w = waveCssW, h = waveCssH;
+          wCtx.fillStyle = '#03060f'; wCtx.fillRect(0, 0, w, h);
+
+          const nm = parseInt(lambdaSlider.value, 10), dVal = parseInt(slitDSlider.value, 10);
+          lambdaVal.textContent = `${nm} nm`;
+          const col = wavelengthToRGB(nm);
+          const colorNameEl = bookById('wave-color-name');
+          colorNameEl.textContent = col.name;
+          colorNameEl.style.color = `rgb(${col.r},${col.g},${col.b})`;
+          bookById('wave-beta-val').textContent = `${(((nm * 1e-6) * 1000) / (dVal * 0.01)).toFixed(2)} mm`;
+
+          const slitX = w * 0.25, screenX = w * 0.82, cy = h * 0.5;
+          const s1Y = cy - dVal, s2Y = cy + dVal;
+          const waveSpacing = nm / 24;
+
+          wCtx.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, 0.45)`; wCtx.lineWidth = 2;
+          for (let x = (wavePhase % waveSpacing); x < slitX; x += waveSpacing) {
+            wCtx.beginPath(); wCtx.moveTo(x, 20); wCtx.lineTo(x, h - 20); wCtx.stroke();
+          }
+
+          wCtx.fillStyle = '#334155';
+          wCtx.fillRect(slitX - 4, 15, 8, s1Y - 21);
+          wCtx.fillRect(slitX - 4, s1Y + 6, 8, (s2Y - s1Y) - 12);
+          wCtx.fillRect(slitX - 4, s2Y + 6, 8, h - s2Y - 21);
+
+          const maxR = Math.max(40, screenX - slitX);
+          for (let r = (wavePhase % waveSpacing); r < maxR; r += waveSpacing) {
+            const alpha = Math.max(0.05, 0.5 * (1 - r / maxR));
+            wCtx.strokeStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${alpha})`;
+            wCtx.beginPath(); wCtx.arc(slitX, s1Y, r, -Math.PI * 0.45, Math.PI * 0.45); wCtx.stroke();
+            wCtx.beginPath(); wCtx.arc(slitX, s2Y, r, -Math.PI * 0.45, Math.PI * 0.45); wCtx.stroke();
+          }
+
+          const fringeScale = (nm / 530) * (35 / dVal) * 26;
+          for (let y = 20; y < h - 20; y += 2) {
+            const intensity = Math.pow(Math.cos((Math.PI * (y - cy)) / fringeScale), 2);
+            const finalAlpha = polaroidFilter.checked ? intensity * 0.5 : intensity;
+            wCtx.fillStyle = `rgba(${col.r}, ${col.g}, ${col.b}, ${finalAlpha})`;
+            wCtx.fillRect(screenX, y, 28, 2);
+          }
+
+          wCtx.fillStyle = '#cbd5e1'; wCtx.font = 'bold 11px sans-serif';
+          wCtx.fillText('S₁', slitX - 18, s1Y + 4);
+          wCtx.fillText('S₂', slitX - 18, s2Y + 4);
+          wCtx.fillText(polaroidFilter.checked ? 'Polaroid Glare Cut (50%)' : 'Interference Fringes', screenX - 35, 16);
+          wavePhase += 0.9;
+        }
+        requestAnimationFrame(animateWaveSim);
+      }
+
+      const quizData = [
+        {
+          q: "1. Optical Fiber (ऑप्टिकल फाइबर) में प्रकाश किस सिद्धांत पर कार्य करता है?",
+          options: ["Diffraction of Light (विवर्तन)", "Total Internal Reflection (पूर्ण आंतरिक परावर्तन - TIR)", "Polarisation of Light (ध्रुवण)", "Dispersion of Light (वर्ण विक्षेपण)"],
+          ans: 1,
+          exp: "सही! ऑप्टिकल फाइबर में कोर का अपवर्तनांक क्लैडिंग से अधिक होता है और आपतन कोण क्रांतिक कोण से बड़ा होने पर पूर्ण आंतरिक परावर्तन होता है।"
+        },
+        {
+          q: "2. गाड़ी के Side-View Mirror (पीछे देखने के दर्पण) में कौन-सा दर्पण उपयोग होता है?",
+          options: ["Concave Mirror (अवतल दर्पण)", "Plane Mirror (समतल दर्पण)", "Convex Mirror (उत्तल दर्पण)", "Parabolic Mirror (परवलयिक दर्पण)"],
+          ans: 2,
+          exp: "सही! उत्तल दर्पण हमेशा सीधा और छोटा प्रतिबिंब बनाता है और ड्राइवर को पीछे का बहुत बड़ा क्षेत्र दिखाता है।"
+        },
+        {
+          q: "3. यदि एक उत्तल लेंस (n = 1.5) को पानी (n = 1.33) में डुबोया जाए, तो उसकी Focal Length पर क्या असर होगा?",
+          options: ["कम हो जाएगी (Decreases)", "बढ़ जाएगी (Increases)", "शून्य हो जाएगी (Becomes Zero)", "कोई बदलाव नहीं होगा (Unchanged)"],
+          ans: 1,
+          exp: "सही! लेंस मेकर सूत्र के अनुसार पानी में सापेक्ष अपवर्तनांक कम हो जाता है, इसलिए फोकस दूरी बढ़ जाती है और लेंस की क्षमता कम हो जाती है।"
+        },
+        {
+          q: "4. Young's Double Slit Experiment (YDSE) में यदि दोनों स्लिट के बीच की दूरी (d) आधी कर दी जाए, तो Fringe Width (β) क्या होगी?",
+          options: ["आधी हो जाएगी (Halved)", "दोगुनी हो जाएगी (Doubled)", "चार गुना हो जाएगी (Quadrupled)", "समान रहेगी (Remains Same)"],
+          ans: 1,
+          exp: "सही! चूँकि बीटा बराबर लैम्ब्डा डी बटा डी होता है, इसलिए डी को आधा करने पर फ्रिंज चौड़ाई दोगुनी हो जाती है।"
+        },
+        {
+          q: "5. धूप के चश्मों (Polaroid Sunglasses) से चकाचौंध (Glare) कम होना प्रकाश की किस तरंग घटना को सिद्ध करता है?",
+          options: ["Polarisation (ध्रुवण — Transverse nature of light)", "Interference (व्यतिकरण)", "Reflection (परावर्तन)", "Refraction (अपवर्तन)"],
+          ans: 0,
+          exp: "सही! ध्रुवण यह सिद्ध करता है कि प्रकाश तरंगें अनुप्रस्थ प्रकृति की होती हैं।"
+        }
+      ];
+
+      let qIndex = 0, qScore = 0, qAnswered = false;
+
+      function renderBookQuizQuestion() {
+        const item = quizData[qIndex];
+        qAnswered = false;
+        bookById('book-quiz-q-num').textContent = `Question ${qIndex + 1} of ${quizData.length}`;
+        bookById('book-quiz-question').textContent = item.q;
+        bookById('book-quiz-score-badge').textContent = `Score: ${qScore} / ${quizData.length}`;
+        bookById('next-q-btn').disabled = true;
+
+        const fb = bookById('book-quiz-feedback');
+        fb.style.display = 'none';
+        fb.textContent = '';
+
+        const optBox = bookById('book-quiz-options');
+        optBox.innerHTML = '';
+        item.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option';
+          btn.textContent = optText;
+          btn.onclick = () => selectBookQuizAnswer(idx, btn);
+          optBox.appendChild(btn);
+        });
+      }
+
+      function selectBookQuizAnswer(selectedIdx, btnEl) {
+        if (qAnswered) return;
+        qAnswered = true;
+        const item = quizData[qIndex];
+        const allBtns = Array.from(bookById('book-quiz-options').querySelectorAll('.quiz-option'));
+
+        if (selectedIdx === item.ans) {
+          btnEl.classList.add('correct');
+          qScore++;
+        } else {
+          btnEl.classList.add('wrong');
+          allBtns[item.ans].classList.add('correct');
+        }
+
+        allBtns.forEach(b => { b.disabled = true; });
+        bookById('book-quiz-score-badge').textContent = `Score: ${qScore} / ${quizData.length}`;
+
+        const fb = bookById('book-quiz-feedback');
+        fb.style.display = 'block';
+        fb.style.color = selectedIdx === item.ans ? '#6ee7b7' : '#fde047';
+        fb.textContent = (selectedIdx === item.ans ? "बहुत बढ़िया! " : "सही उत्तर समझें: ") + item.exp;
+        bookById('next-q-btn').disabled = qIndex >= quizData.length - 1;
+      }
+
+      window.nextQuizQuestion = function () {
+        if (qIndex < quizData.length - 1) {
+          window.stopHindiTTS();
+          qIndex++;
+          renderBookQuizQuestion();
+        }
+      };
+
+      window.resetQuiz = function () {
+        window.stopHindiTTS();
+        qIndex = 0;
+        qScore = 0;
+        renderBookQuizQuestion();
+      };
+
+      window.addEventListener('resize', resizeAllCanvases);
+      window.addEventListener('beforeunload', window.stopHindiTTS);
+
+      window.addEventListener('load', () => {
+        updatePages(false);
+        renderBookQuizQuestion();
+        requestAnimationFrame(() => {
+          resizeAllCanvases();
+          animatePrismCover();
+          animateWaveSim();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
